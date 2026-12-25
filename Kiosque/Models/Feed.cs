@@ -16,6 +16,15 @@ public class Feed
     /// <summary>Titre affiché (modifiable par l'utilisateur).</summary>
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>Dossier de rangement (null : aucun).</summary>
+    public string? Folder { get; set; }
+
+    /// <summary>
+    /// Notifications coupées pour ce flux. Formulé à la négative pour que les abonnements
+    /// créés avant la version 1.0.4 (colonne vide) continuent de notifier.
+    /// </summary>
+    public bool NotificationsMuted { get; set; }
+
     public string? SiteUrl { get; set; }
     public string? Description { get; set; }
     public string? IconUrl { get; set; }

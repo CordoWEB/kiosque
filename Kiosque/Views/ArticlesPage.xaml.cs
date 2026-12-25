@@ -1,6 +1,6 @@
 namespace Kiosque.Views;
 
-/// <summary>Liste d'articles. Sert pour un flux précis (route « articles?feedId= ») et sert de base aux onglets.</summary>
+/// <summary>Liste d'articles. Sert pour un flux précis ou un dossier (route « articles?feedId= » ou « articles?folder= ») et sert de base aux onglets.</summary>
 public partial class ArticlesPage : ContentPage
 {
     protected ArticlesViewModel Vm { get; }
@@ -14,10 +14,22 @@ public partial class ArticlesPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (Vm.IsSingleFeed && ToolbarItems.All(t => t.Command != Vm.DeleteFeedCommand))
+            ToolbarItems.Add(new ToolbarItem
+            {
+                Text = "Supprimer ce flux",
+                Order = ToolbarItemOrder.Secondary, // menu ⋮ de la barre du haut
+                Command = Vm.DeleteFeedCommand,
+            });
         await Vm.OnAppearingAsync();
     }
 
     private static Article? ArticleOf(object? sender) => (sender as BindableObject)?.BindingContext as Article;
+
+    private void OnFolderTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is FolderChip chip) Vm.SelectFolderCommand.Execute(chip);
+    }
 
     private void OnArticleTapped(object? sender, TappedEventArgs e)
     {

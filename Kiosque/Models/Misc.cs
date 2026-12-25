@@ -4,7 +4,8 @@ public enum ArticleScope
 {
     All,
     Favorites,
-    Feed
+    Feed,
+    Folder
 }
 
 /// <summary>Critères de recherche des articles.</summary>
@@ -12,7 +13,8 @@ public sealed record ArticleQuery(
     int? FeedId = null,
     bool FavoritesOnly = false,
     bool UnreadOnly = false,
-    string? Search = null);
+    string? Search = null,
+    string? Folder = null);
 
 /// <summary>Résultat d'une actualisation.</summary>
 public sealed record RefreshResult(IReadOnlyList<Article> NewArticles, int FailedFeeds, int TotalFeeds);

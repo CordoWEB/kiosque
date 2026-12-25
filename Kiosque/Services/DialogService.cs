@@ -5,6 +5,10 @@ public interface IDialogService
     Task AlertAsync(string title, string message, string cancel = "OK");
     Task<bool> ConfirmAsync(string title, string message, string accept, string cancel = "Annuler");
     Task<string?> PromptAsync(string title, string message, string? initialValue = null);
+
+    /// <summary>Choix dans une liste. Renvoie le texte choisi, ou null si l'utilisateur annule.</summary>
+    Task<string?> ChooseAsync(string title, IEnumerable<string> options, string? destructive = null);
+
     void Toast(string message);
 }
 
@@ -24,6 +28,14 @@ public sealed class DialogService : IDialogService
     {
         if (CurrentPage is not { } page) return null;
         return await page.DisplayPromptAsync(title, message, "OK", "Annuler", initialValue: initialValue);
+    }
+
+    public async Task<string?> ChooseAsync(string title, IEnumerable<string> options, string? destructive = null)
+    {
+        const string cancel = "Annuler";
+        if (CurrentPage is not { } page) return null;
+        var choice = await page.DisplayActionSheetAsync(title, cancel, destructive, options.ToArray());
+        return string.IsNullOrEmpty(choice) || choice == cancel ? null : choice;
     }
 
     public void Toast(string message)

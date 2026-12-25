@@ -170,7 +170,8 @@ p{margin:0}a{color:var(--acc)}.wrap{max-width:1180px;margin:0 auto}.band{padding
 <style>
 .priv{background:#1b1b1f;color:#f1f1f1}.priv h2{max-width:16em}
 .priv .grid{margin-top:44px}.priv .f svg{background:rgb(255 255 255/.08);fill:var(--ad)}
-.priv .f p{color:#b9bcc1}.priv a.more{color:var(--ad);font-weight:700;display:inline-block;margin-top:40px}
+.priv .f p{color:#b9bcc1}.priv .src{color:#b9bcc1;margin-top:44px;font-size:19px;max-width:36em}
+.priv .links{display:flex;flex-wrap:wrap;gap:14px 32px;margin-top:20px}.priv a.more{color:var(--ad);font-weight:700}
 </style>
 <section class="band priv" id="vie-privee">
   <div class="wrap">
@@ -180,7 +181,8 @@ p{margin:0}a{color:var(--acc)}.wrap{max-width:1180px;margin:0 auto}.band{padding
       <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.4 14.2L7 12.6l1.4-1.4 2.2 2.2 5-5L17 9.8l-6.4 6.4z"/></svg><h3>Ni publicité, ni traqueur</h3><p>Aucun outil de mesure d'audience ni bibliothèque publicitaire dans l'application. Rien n'est vendu, rien n'est partagé.</p></div>
       <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/></svg><h3>Tout reste sur votre téléphone</h3><p>Abonnements, articles, favoris et réglages sont stockés sur l'appareil. Kiosque ne se connecte qu'aux sites que vous suivez.</p></div>
     </div>
-    <a class="more" href="confidentialite.html">Lire les règles de confidentialité</a>
+    <p class="src">Vous préférez vérifier par vous-même ? Le code de l'application est public.</p>
+    <p class="links"><a class="more" href="https://github.com/CordoWEB/kiosque">Voir le code sur GitHub</a><a class="more" href="confidentialite.html">Lire les règles de confidentialité</a></p>
   </div>
 </section>
 
@@ -201,7 +203,8 @@ p{margin:0}a{color:var(--acc)}.wrap{max-width:1180px;margin:0 auto}.band{padding
       <details><summary>Puis-je reprendre mes abonnements d'un autre lecteur ?</summary><p>Oui. Exportez vos abonnements au format OPML depuis votre ancien lecteur, puis importez le fichier dans Réglages › Abonnements. L'export fonctionne aussi dans l'autre sens.</p></details>
       <details><summary>Puis-je lire sans connexion ?</summary><p>Oui. Les articles déjà téléchargés restent lisibles hors connexion, et leurs images aussi si vous activez « Images hors ligne » dans les réglages : Kiosque les conserve pour vos articles non lus et vos favoris. Seules les pages d'origine des articles demandent le réseau.</p></details>
       <details><summary>Sur quels téléphones fonctionne Kiosque ?</summary><p>Sur les téléphones et tablettes sous Android 13 ou version ultérieure.</p></details>
-      <details><summary>Kiosque collecte-t-il mes données ?</summary><p>Non. L'application ne demande aucun compte et n'envoie rien à son éditeur : vos abonnements et vos lectures restent sur votre appareil. Le détail figure dans les règles de confidentialité.</p></details></div>
+      <details><summary>Kiosque collecte-t-il mes données ?</summary><p>Non. L'application ne demande aucun compte et n'envoie rien à son éditeur : vos abonnements et vos lectures restent sur votre appareil. Le détail figure dans les règles de confidentialité.</p></details>
+      <details><summary>Le code de Kiosque est-il public ?</summary><p>Oui. Le code de chaque nouvelle version publiée sur Google Play est déposé <a href="https://github.com/CordoWEB/kiosque">sur GitHub</a>, où chacun peut le lire. Pour le réutiliser dans un autre projet, contactez-nous d'abord.</p></details></div>
   </div>
 </section>
 
@@ -249,7 +252,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--acc)}
 <footer>
   <div class="wrap">
     <p>Kiosque est une application CordoWEB – Christophe Cordonnier. © 2026</p>
-    <p><a href="contact.html">Nous contacter</a> &nbsp; <a href="confidentialite.html">Confidentialité</a> &nbsp; <a href="mailto:android@cordoweb.net">android@cordoweb.net</a></p>
+    <p><a href="contact.html">Nous contacter</a> &nbsp; <a href="confidentialite.html">Confidentialité</a> &nbsp; <a href="https://github.com/CordoWEB/kiosque">Code source</a> &nbsp; <a href="mailto:android@cordoweb.net">android@cordoweb.net</a></p>
   </div>
 </footer>
 

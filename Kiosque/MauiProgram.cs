@@ -45,6 +45,7 @@ public static class MauiProgram
         services.AddSingleton<ThemeService>();
         services.AddSingleton<FeedParser>();
         services.AddSingleton<ImageCacheService>();
+        services.AddSingleton<ReadingList>();
         services.AddSingleton<FeedService>();
         services.AddSingleton<OpmlService>();
         services.AddSingleton<IDialogService, DialogService>();

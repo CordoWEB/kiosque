@@ -110,6 +110,13 @@ public sealed class SettingsService
         set => P.Set(nameof(DeclinedUpdateUtc), value);
     }
 
+    /// <summary>Vrai une fois les flux de la sélection de départ rangés dans des dossiers (version 1.0.4).</summary>
+    public bool DefaultFoldersApplied
+    {
+        get => P.Get(nameof(DefaultFoldersApplied), false);
+        set => P.Set(nameof(DefaultFoldersApplied), value);
+    }
+
     /// <summary>Clé de la palette de couleurs (voir <see cref="ThemeService.Palettes"/>).</summary>
     public string ColorPaletteKey
     {

@@ -12,8 +12,8 @@
     <!-- Identité de l'application -->
     <ApplicationTitle>Kiosque</ApplicationTitle>
     <ApplicationId>net.cordoweb.kiosque</ApplicationId>
-    <ApplicationDisplayVersion>1.0.3</ApplicationDisplayVersion>
-    <ApplicationVersion>103</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.4</ApplicationDisplayVersion>
+    <ApplicationVersion>104</ApplicationVersion>
     <NeutralLanguage>fr-FR</NeutralLanguage>
 
     <!-- Android 13 (API 33) minimum -->

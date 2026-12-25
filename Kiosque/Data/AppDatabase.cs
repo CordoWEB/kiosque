@@ -58,6 +58,40 @@ public sealed class AppDatabase
         else await db.UpdateAsync(feed);
     }
 
+    /// <summary>
+    /// Enregistre le résultat d'une actualisation, sans toucher à ce que l'utilisateur règle
+    /// (titre, dossier, notifications) : il a pu le modifier pendant le téléchargement.
+    /// </summary>
+    public async Task SaveFetchStateAsync(Feed feed) =>
+        await (await Db()).ExecuteAsync(
+            "UPDATE Feed SET Title = CASE WHEN Title = '' THEN ? ELSE Title END, SiteUrl = ?, Description = ?, " +
+            "IconUrl = ?, ETag = ?, LastModified = ?, LastError = ?, LastFetchedUtc = ? WHERE Id = ?",
+            feed.Title, feed.SiteUrl, feed.Description, feed.IconUrl, feed.ETag, feed.LastModified,
+            feed.LastError, feed.LastFetchedUtc, feed.Id);
+
+    public async Task RenameFeedAsync(int feedId, string title) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET Title = ? WHERE Id = ?", title, feedId);
+
+    public async Task SetFeedMutedAsync(int feedId, bool muted) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET NotificationsMuted = ? WHERE Id = ?", muted, feedId);
+
+    // -------------------------------------------------------------- Dossiers
+
+    /// <summary>Range un flux dans un dossier (null : aucun).</summary>
+    public async Task SetFeedFolderAsync(int feedId, string? folder) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET Folder = ? WHERE Id = ?", folder, feedId);
+
+    /// <summary>Range un flux d'après son adresse, seulement s'il n'est dans aucun dossier.</summary>
+    public async Task SetFolderIfNoneAsync(string url, string folder) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET Folder = ? WHERE Url = ? AND Folder IS NULL", folder, url);
+
+    /// <summary>Renomme un dossier, ou le supprime en gardant ses flux (<paramref name="newName"/> null).</summary>
+    public async Task RenameFolderAsync(string folder, string? newName) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET Folder = ? WHERE Folder = ?", newName, folder);
+
+    public async Task SetFolderMutedAsync(string folder, bool muted) =>
+        await (await Db()).ExecuteAsync("UPDATE Feed SET NotificationsMuted = ? WHERE Folder = ?", muted, folder);
+
     public async Task DeleteFeedAsync(int feedId)
     {
         await (await Db()).RunInTransactionAsync(c =>
@@ -80,13 +114,40 @@ public sealed class AppDatabase
     /// <summary>Page d'articles pour les listes (sans le contenu HTML, plus léger).</summary>
     public async Task<List<Article>> GetArticlesAsync(ArticleQuery q, int skip, int take)
     {
-        var sql = new StringBuilder($"SELECT {ListColumns} FROM Article WHERE 1 = 1");
+        var (where, args) = Filter(q);
+        args.Add(take);
+        args.Add(skip);
+        return await (await Db()).QueryAsync<Article>(
+            $"SELECT {ListColumns} FROM Article WHERE {where} {Order} LIMIT ? OFFSET ?", args.ToArray());
+    }
+
+    /// <summary>Identifiants des articles à partir d'une date (incluse), pour poursuivre la lecture au-delà de la liste affichée.</summary>
+    public async Task<List<int>> GetFollowingArticleIdsAsync(ArticleQuery q, DateTime fromUtc, int take)
+    {
+        var (where, args) = Filter(q);
+        args.Add(fromUtc);
+        args.Add(take);
+        return await (await Db()).QueryScalarsAsync<int>(
+            $"SELECT Id FROM Article WHERE {where} AND PublishedUtc <= ? {Order} LIMIT ?", args.ToArray());
+    }
+
+    // L'Id départage les articles publiés à la même seconde : l'ordre est toujours le même.
+    private const string Order = "ORDER BY PublishedUtc DESC, Id DESC";
+
+    private static (string Where, List<object> Args) Filter(ArticleQuery q)
+    {
+        var sql = new StringBuilder("1 = 1");
         var args = new List<object>();
 
         if (q.FeedId is int feedId)
         {
             sql.Append(" AND FeedId = ?");
             args.Add(feedId);
+        }
+        if (q.Folder is { } folder)
+        {
+            sql.Append(" AND FeedId IN (SELECT Id FROM Feed WHERE Folder = ?)");
+            args.Add(folder);
         }
         if (q.FavoritesOnly) sql.Append(" AND IsFavorite = 1");
         if (q.UnreadOnly) sql.Append(" AND IsRead = 0");
@@ -98,11 +159,7 @@ public sealed class AppDatabase
             args.Add(like);
         }
 
-        sql.Append(" ORDER BY PublishedUtc DESC LIMIT ? OFFSET ?");
-        args.Add(take);
-        args.Add(skip);
-
-        return await (await Db()).QueryAsync<Article>(sql.ToString(), args.ToArray());
+        return (sql.ToString(), args);
     }
 
     public async Task<Article?> GetArticleAsync(int id) =>
@@ -114,11 +171,14 @@ public sealed class AppDatabase
     public async Task SetFavoriteAsync(int articleId, bool isFavorite) =>
         await (await Db()).ExecuteAsync("UPDATE Article SET IsFavorite = ? WHERE Id = ?", isFavorite, articleId);
 
-    public async Task MarkAllReadAsync(int? feedId, bool favoritesOnly)
+    public async Task MarkAllReadAsync(int? feedId, bool favoritesOnly, string? folder = null)
     {
         var db = await Db();
         if (feedId is int id)
             await db.ExecuteAsync("UPDATE Article SET IsRead = 1 WHERE IsRead = 0 AND FeedId = ?", id);
+        else if (folder is not null)
+            await db.ExecuteAsync(
+                "UPDATE Article SET IsRead = 1 WHERE IsRead = 0 AND FeedId IN (SELECT Id FROM Feed WHERE Folder = ?)", folder);
         else if (favoritesOnly)
             await db.ExecuteAsync("UPDATE Article SET IsRead = 1 WHERE IsRead = 0 AND IsFavorite = 1");
         else

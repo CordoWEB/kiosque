@@ -22,8 +22,28 @@
                      Command="{Binding MarkUnreadCommand}" />
     </ContentPage.ToolbarItems>
 
-    <WebView x:Name="Reader"
-             Source="{Binding Html}"
-             Navigating="OnNavigating"
-             Navigated="OnNavigated" />
+    <Grid RowDefinitions="*,Auto">
+        <WebView x:Name="Reader"
+                 Source="{Binding Html}" />
+
+        <!-- Article précédent / suivant, dans l'ordre de la liste d'origine -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*"
+              Padding="8,0"
+              BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}"
+              IsVisible="{Binding HasNeighbors}">
+            <BoxView Grid.ColumnSpan="2" Style="{StaticResource Divider}" VerticalOptions="Start" Margin="-8,0" />
+            <Button Text="‹  Précédent"
+                    Style="{StaticResource TextButton}"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding HasPrevious}"
+                    Command="{Binding PreviousCommand}" />
+            <Button Grid.Column="1"
+                    Text="Suivant  ›"
+                    Style="{StaticResource TextButton}"
+                    HorizontalOptions="End"
+                    IsVisible="{Binding HasNext}"
+                    Command="{Binding NextCommand}" />
+        </Grid>
+    </Grid>
 </ContentPage>

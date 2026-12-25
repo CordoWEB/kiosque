@@ -64,7 +64,7 @@
                     <Grid ColumnDefinitions="*,Auto" Padding="0,10">
                         <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                             <Label Text="Notifications" Style="{StaticResource RowTitle}" />
-                            <Label Text="Signaler les nouveaux articles trouvés en arrière-plan." Style="{StaticResource Meta}" />
+                            <Label Text="Signaler les nouveaux articles trouvés en arrière-plan. Réglable flux par flux dans l'onglet Flux (⋮)." Style="{StaticResource Meta}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1" IsToggled="{Binding NotificationsEnabled}" />
                     </Grid>

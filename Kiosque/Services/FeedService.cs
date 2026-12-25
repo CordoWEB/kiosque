@@ -42,7 +42,7 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
     /// <summary>
     /// Ajoute un flux à partir de l'adresse d'un flux OU d'un site (découverte automatique).
     /// </summary>
-    public async Task<Feed> AddFeedAsync(string input, CancellationToken ct = default)
+    public async Task<Feed> AddFeedAsync(string input, CancellationToken ct = default, string? folder = null)
     {
         var uri = NormalizeUrl(input) ?? throw new FeedException("Cette adresse ne semble pas valide.");
 
@@ -59,6 +59,7 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
         {
             Url = url,
             Title = parsed.Title,
+            Folder = folder,
             SiteUrl = parsed.SiteUrl,
             Description = parsed.Description,
             IconUrl = parsed.ImageUrl,
@@ -130,12 +131,12 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
     // ------------------------------------------------------ Actualisation
 
     /// <summary>
-    /// Actualise tous les flux (ou un seul) et renvoie les nouveaux articles.
+    /// Actualise tous les flux (ou un seul, ou un dossier) et renvoie les nouveaux articles.
     /// Les images hors ligne sont ensuite téléchargées : en tâche de fond pour l'interface,
     /// ou attendues (<paramref name="waitForImages"/>) pour la tâche planifiée.
     /// </summary>
     public async Task<RefreshResult> RefreshAllAsync(int? onlyFeedId = null, CancellationToken ct = default,
-        bool waitForImages = false)
+        bool waitForImages = false, string? onlyFolder = null)
     {
         await RefreshGate.WaitAsync(ct);
         try
@@ -149,13 +150,14 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
             else
             {
                 feeds = await db.GetFeedsAsync();
+                if (onlyFolder is not null) feeds = feeds.Where(f => f.Folder == onlyFolder).ToList();
             }
 
             var newArticles = new ConcurrentBag<Article>();
             var failed = 0;
             using var throttle = new SemaphoreSlim(MaxParallelFeeds);
 
-            var tasks = feeds.Select(async feed =>
+            var tasks = feeds.Select(feed => Task.Run(async () =>
             {
                 await throttle.WaitAsync(ct);
                 try
@@ -172,18 +174,18 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
                     Interlocked.Increment(ref failed);
                     feed.LastError = Describe(ex);
                     feed.LastFetchedUtc = DateTime.UtcNow;
-                    await db.SaveFeedAsync(feed);
+                    await db.SaveFetchStateAsync(feed);
                 }
                 finally
                 {
                     throttle.Release();
                 }
-            });
+            }, ct));
 
             await Task.WhenAll(tasks);
             await CleanupAsync();
 
-            var prefetch = images.PrefetchRecentAsync(ct);
+            var prefetch = Task.Run(() => images.PrefetchRecentAsync(ct));
             if (waitForImages) await prefetch;
 
             return new RefreshResult(
@@ -212,7 +214,7 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
         if (response.StatusCode == HttpStatusCode.NotModified)
         {
             feed.LastError = null;
-            await db.SaveFeedAsync(feed);
+            await db.SaveFetchStateAsync(feed);
             return [];
         }
 
@@ -235,7 +237,7 @@ public sealed partial class FeedService(HttpClient http, FeedParser parser, AppD
         feed.IconUrl ??= parsed.ImageUrl;
         feed.Description ??= parsed.Description;
         feed.LastError = null;
-        await db.SaveFeedAsync(feed);
+        await db.SaveFetchStateAsync(feed);
 
         return added;
     }

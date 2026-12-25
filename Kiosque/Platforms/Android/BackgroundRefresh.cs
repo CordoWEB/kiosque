@@ -76,8 +76,12 @@ public sealed class RefreshJobService : JobService
 
                     if (settings.NotificationsEnabled)
                     {
-                        var titles = (await db.GetFeedsAsync()).ToDictionary(f => f.Id, f => f.Title);
-                        notifier.ShowNewArticles(result.NewArticles, titles);
+                        // Seulement les flux dont les notifications ne sont pas coupées
+                        var titles = (await db.GetFeedsAsync())
+                            .Where(f => !f.NotificationsMuted)
+                            .ToDictionary(f => f.Id, f => f.Title);
+                        notifier.ShowNewArticles(
+                            result.NewArticles.Where(a => titles.ContainsKey(a.FeedId)).ToList(), titles);
                     }
                 }
             }

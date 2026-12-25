@@ -17,19 +17,20 @@ Ce dépôt reçoit le code de chaque version publiée sur le Play Store. Le dév
 
 | Domaine | Ce que fait l'application |
 |---|---|
-| **Abonnements** | Ajout par l'adresse du flux **ou d'un simple site** (le flux est trouvé automatiquement via `<link rel="alternate">`, puis par les chemins courants `/feed`, `/rss.xml`…). Suggestions prêtes à l'emploi. Renommer et supprimer en balayant un flux vers la gauche. |
+| **Abonnements** | Ajout par l'adresse du flux **ou d'un simple site** (le flux est trouvé automatiquement via `<link rel="alternate">`, puis par les chemins courants `/feed`, `/rss.xml`…). Suggestions prêtes à l'emploi. Renommer et supprimer par le menu ⋮ ou par balayage. Un flux ouvert se supprime aussi depuis le menu ⋮ de la barre du haut. |
 | **Partage Android** | Depuis Chrome ou une autre app : *Partager › S'abonner avec Kiosque*. |
 | **Formats** | RSS 0.9x/2.0, RSS 1.0 (RDF), Atom 0.3/1.0, avec les extensions `content:encoded`, `dc:*` et `media:*`, plus les miniatures, enclosures et `itunes:image`. Analyse tolérante des flux mal formés (entités HTML, `&` isolés, encodages windows-1252/ISO-8859-x). |
 | **Lecture** | Onglets *À la une* (tous les flux), *Flux*, *Favoris* et *Réglages*. Liste paginée avec vignettes, pastille « non lu » et recherche. Filtre « non lus uniquement » et action « tout marquer comme lu ». |
+| **Dossiers** | Les flux se rangent dans des dossiers (menu ⋮ de l'onglet Flux). *À la une* propose alors un filtre par dossier ; toucher un dossier ouvre ses articles. |
 | **Gestes** | Balayer vers la droite pour basculer lu / non lu, vers la gauche pour ajouter aux favoris. Tirer pour actualiser. |
-| **Lecteur** | Mise en page soignée en mode clair ou sombre, avec une taille de texte réglable. Les liens s'ouvrent dans un onglet personnalisé du navigateur. Boutons pour partager l'article, l'ouvrir sur le site d'origine ou le remarquer comme non lu. |
+| **Lecteur** | Mise en page soignée en mode clair ou sombre, avec une taille de texte réglable. Les liens s'ouvrent dans un onglet personnalisé du navigateur. Boutons *Précédent* / *Suivant* dans l'ordre de la liste d'origine. Boutons pour partager l'article, l'ouvrir sur le site d'origine ou le remarquer comme non lu. |
 | **Arrière-plan** | Actualisation périodique via **JobScheduler** (de 15 min à 12 h, uniquement avec du réseau, conservée après un redémarrage). |
-| **Notifications** | Résumé des nouveaux articles, avec la permission `POST_NOTIFICATIONS` d'Android 13 demandée au moment où vous l'activez. |
+| **Notifications** | Résumé des nouveaux articles, avec la permission `POST_NOTIFICATIONS` d'Android 13 demandée au moment où vous l'activez. Réglable flux par flux ou pour tout un dossier (menu ⋮). |
 | **Images hors ligne** | Option à trois niveaux : désactivées, vignettes seulement, ou vignettes et images des articles. Les images des articles non lus et des favoris sont téléchargées après chaque actualisation, en Wi-Fi uniquement si vous le souhaitez, et conservées quand vous ouvrez un article. Le cache a une taille maximale réglable : au-delà, les images les moins récemment affichées sont supprimées. Le lecteur sert les images depuis le cache, même sans réseau. |
 | **Mises à jour** | Mises à jour intégrées de Google Play : le Play Store propose la nouvelle version, elle se télécharge en arrière-plan et l'utilisateur choisit quand redémarrer. Une version refusée n'est reproposée qu'après 7 jours. Recherche manuelle dans les réglages. |
 | **Sobriété** | Requêtes HTTP conditionnelles (`ETag` / `If-Modified-Since`) : un flux inchangé ne télécharge rien. Compression gzip activée. |
 | **Stockage** | Purge automatique des articles lus après 7, 30 ou 90 jours, ou jamais. Les favoris et les non-lus ne sont jamais supprimés, et un article purgé ne revient pas. |
-| **OPML** | Import et export partageable, pour migrer depuis ou vers Feedly, Inoreader, NetNewsWire… |
+| **OPML** | Import et export partageable, dossiers compris, pour migrer depuis ou vers Feedly, Inoreader, NetNewsWire… |
 | **Apparence** | Mode système / clair / sombre et **8 palettes de couleurs** : Kiosque, Océan, Forêt, Lavande, Framboise, Lagon, Ambre et Ardoise. Le changement s'applique à chaud, lecteur compris. Le contraste de chaque palette est vérifié (WCAG AA). |
 | **Sécurité** | JavaScript désactivé dans le lecteur. Le HTML est nettoyé : pas de scripts, de formulaires ni de gestionnaires `on*`, et les iframes sont remplacées par des liens. |
 
@@ -66,6 +67,7 @@ Kiosque/
 │   ├── FeedService.cs        Découverte, ajout, actualisation parallèle (4 flux à la fois), purge
 │   ├── HtmlUtil.cs           Texte brut, nettoyage HTML, 1re image, page HTML du lecteur
 │   ├── OpmlService.cs        Import / export OPML
+│   ├── ReadingList.cs        Ordre de lecture pour Précédent / Suivant
 │   ├── ImageCacheService.cs  Images hors ligne
 │   ├── ThemeService.cs       Palettes de couleurs, mode clair / sombre
 │   ├── SettingsService.cs    Préférences

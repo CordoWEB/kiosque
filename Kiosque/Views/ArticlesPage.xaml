@@ -16,13 +16,43 @@
                      Command="{Binding MarkAllReadCommand}" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
         <SearchBar Placeholder="Rechercher dans les articles"
                    Text="{Binding SearchText}" />
 
+        <!-- Filtre par dossier (« À la une ») -->
+        <ScrollView Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    IsVisible="{Binding HasFolderChips}">
+            <HorizontalStackLayout Padding="16,0,16,8" Spacing="8"
+                                   BindableLayout.ItemsSource="{Binding FolderChips}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FolderChip">
+                        <Grid>
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnFolderTapped" />
+                            </Grid.GestureRecognizers>
+                            <Border Style="{StaticResource Chip}" Padding="14,8"
+                                    IsVisible="{Binding IsNotSelected}">
+                                <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{DynamicResource Accent}" />
+                            </Border>
+                            <Border Style="{StaticResource Chip}" Padding="14,8"
+                                    BackgroundColor="{DynamicResource Accent}"
+                                    IsVisible="{Binding IsSelected}">
+                                <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{DynamicResource OnAccent}" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
         <!-- Filtre actif -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
                 Style="{StaticResource Chip}"
                 Margin="16,0,16,8"
                 HorizontalOptions="Start"
@@ -36,7 +66,7 @@
                    TextColor="{DynamicResource Accent}" />
         </Border>
 
-        <RefreshView Grid.Row="2"
+        <RefreshView Grid.Row="3"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding RefreshCommand}">
             <CollectionView ItemsSource="{Binding Articles}"

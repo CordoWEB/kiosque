@@ -16,7 +16,7 @@
     </ContentPage.ToolbarItems>
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-        <CollectionView ItemsSource="{Binding Feeds}" SelectionMode="None">
+        <CollectionView ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
 
             <CollectionView.Header>
                 <Label Text="{Binding Summary}" Style="{StaticResource Meta}" Padding="16,12,16,4" />
@@ -26,17 +26,43 @@
                 <VerticalStackLayout Padding="32,72" Spacing="12">
                     <!-- Symbole RSS vectoriel, aux couleurs de la palette active -->
                     <Path Data="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"
-                            Fill="{DynamicResource AccentBrush}"
-                            Aspect="Uniform"
-                            HeightRequest="56" WidthRequest="56"
-                            HorizontalOptions="Center"
-                            Opacity="0.35" />
+                          Fill="{DynamicResource AccentBrush}"
+                          Aspect="Uniform"
+                          HeightRequest="56" WidthRequest="56"
+                          HorizontalOptions="Center"
+                          Opacity="0.35" />
                     <Label Text="Aucun abonnement" Style="{StaticResource EmptyTitle}" />
                     <Label Text="Ajoutez l'adresse d'un site ou d'un flux RSS, ou importez un fichier OPML depuis les réglages."
                            Style="{StaticResource EmptyMessage}" />
                     <Button Text="Ajouter un flux" Command="{Binding AddCommand}" HorizontalOptions="Center" Margin="0,12,0,0" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
+
+            <!-- Dossier : toucher pour lire ses articles, ⋮ pour le modifier -->
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:FeedGroup">
+                    <VerticalStackLayout>
+                        <Grid Padding="16,14,4,2" ColumnDefinitions="*,Auto,40" ColumnSpacing="8"
+                              IsVisible="{Binding ShowHeader}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnFolderTapped" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold"
+                                   VerticalOptions="Center" MinimumHeightRequest="24"
+                                   MaxLines="1" LineBreakMode="TailTruncation"
+                                   TextColor="{DynamicResource Accent}" />
+                            <Label Grid.Column="1" Text="{Binding UnreadCount}" Style="{StaticResource Meta}"
+                                   FontAttributes="Bold" VerticalOptions="Center"
+                                   IsVisible="{Binding HasUnread}" />
+                            <Button Grid.Column="2" Text="⋮" FontSize="20"
+                                    Style="{StaticResource TextButton}" Padding="0"
+                                    SemanticProperties.Description="Options du dossier"
+                                    IsVisible="{Binding IsFolder}"
+                                    Clicked="OnFolderMenu" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:FeedListItem">
@@ -52,7 +78,7 @@
                             </SwipeItems>
                         </SwipeView.RightItems>
 
-                        <Grid Padding="16,12" ColumnDefinitions="44,*,Auto" ColumnSpacing="14"
+                        <Grid Padding="16,8,4,8" ColumnDefinitions="44,*,Auto,40" ColumnSpacing="10"
                               BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource SurfaceDark}}">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnFeedTapped" />
@@ -97,6 +123,11 @@
                                        HorizontalOptions="Center"
                                        TextColor="{DynamicResource OnAccent}" />
                             </Border>
+
+                            <Button Grid.Column="3" Text="⋮" FontSize="20"
+                                    Style="{StaticResource TextButton}" Padding="0"
+                                    SemanticProperties.Description="Options du flux"
+                                    Clicked="OnMenu" />
                         </Grid>
                     </SwipeView>
                 </DataTemplate>

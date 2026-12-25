@@ -16,6 +16,8 @@ public partial class AddFeedViewModel(FeedService feeds) : ObservableObject, IQu
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string? error;
 
+    private string? _suggestedFolder; // dossier de la suggestion touchée
+
     public bool IsNotBusy => !IsBusy;
     public bool HasError => !string.IsNullOrEmpty(Error);
     public IReadOnlyList<FeedSuggestion> Suggestions => FeedSuggestion.Defaults;
@@ -39,7 +41,7 @@ public partial class AddFeedViewModel(FeedService feeds) : ObservableObject, IQu
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         try
         {
-            var feed = await feeds.AddFeedAsync(Url!, cts.Token);
+            var feed = await feeds.AddFeedAsync(Url!, cts.Token, _suggestedFolder);
             WeakReferenceMessenger.Default.Send(new DataChanged(this));
             // Remplace la page d'ajout par la liste des articles du nouveau flux
             await Shell.Current.GoToAsync($"../articles?feedId={feed.Id}");
@@ -80,6 +82,8 @@ public partial class AddFeedViewModel(FeedService feeds) : ObservableObject, IQu
     {
         if (suggestion is null || IsBusy) return;
         Url = suggestion.Url;
-        await AddCommand.ExecuteAsync(null);
+        _suggestedFolder = suggestion.Topic;
+        try { await AddCommand.ExecuteAsync(null); }
+        finally { _suggestedFolder = null; }
     }
 }

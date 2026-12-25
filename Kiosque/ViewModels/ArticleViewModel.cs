@@ -1,10 +1,21 @@
 namespace Kiosque.ViewModels;
 
 /// <summary>Lecteur d'article.</summary>
-public partial class ArticleViewModel(AppDatabase db, SettingsService settings, ThemeService theme, IDialogService dialogs)
+public partial class ArticleViewModel(AppDatabase db, SettingsService settings, ThemeService theme, IDialogService dialogs,
+    ReadingList reading)
     : ObservableObject, IQueryAttributable
 {
     private Article? _article;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNeighbors))]
+    private bool hasPrevious;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNeighbors))]
+    private bool hasNext;
+
+    public bool HasNeighbors => HasPrevious || HasNext;
 
     [ObservableProperty] private HtmlWebViewSource? html;
     [ObservableProperty] private string feedTitle = string.Empty;
@@ -21,7 +32,7 @@ public partial class ArticleViewModel(AppDatabase db, SettingsService settings, 
         if (!query.TryGetValue("id", out var value) || !int.TryParse(value?.ToString(), out var id)) return;
         try
         {
-            await LoadAsync(id);
+            if (!await LoadAsync(id)) await Shell.Current.GoToAsync("..");
         }
         catch (Exception ex)
         {
@@ -29,14 +40,35 @@ public partial class ArticleViewModel(AppDatabase db, SettingsService settings, 
         }
     }
 
-    private async Task LoadAsync(int id)
+    [RelayCommand]
+    private Task NextAsync() => MoveAsync(+1);
+
+    [RelayCommand]
+    private Task PreviousAsync() => MoveAsync(-1);
+
+    private async Task MoveAsync(int step)
+    {
+        if (_article is null) return;
+        try
+        {
+            // Un article peut avoir été supprimé entre-temps : on passe au voisin d'après.
+            for (var id = reading.Neighbor(_article.Id, step); id is int next; id = reading.Neighbor(next, step))
+                if (await LoadAsync(next)) return;
+
+            if (step > 0) HasNext = false;
+            else HasPrevious = false;
+        }
+        catch (Exception ex)
+        {
+            await dialogs.AlertAsync("Erreur", $"Impossible d'ouvrir l'article : {ex.Message}");
+        }
+    }
+
+    /// <summary>Affiche un article. Renvoie faux s'il n'existe plus.</summary>
+    private async Task<bool> LoadAsync(int id)
     {
         var article = await db.GetArticleAsync(id);
-        if (article is null)
-        {
-            await Shell.Current.GoToAsync("..");
-            return;
-        }
+        if (article is null) return false;
 
         _article = article;
         var feed = await db.GetFeedAsync(article.FeedId);
@@ -51,6 +83,8 @@ public partial class ArticleViewModel(AppDatabase db, SettingsService settings, 
             Broadcast();
         }
         IsRead = article.IsRead;
+        HasPrevious = reading.Neighbor(id, -1) is not null;
+        HasNext = reading.Neighbor(id, +1) is not null;
 
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
         var host = HostOf(article.Link) ?? HostOf(feed?.SiteUrl) ?? HostOf(feed?.Url);
@@ -59,6 +93,7 @@ public partial class ArticleViewModel(AppDatabase db, SettingsService settings, 
             Html = HtmlUtil.BuildReaderPage(article, FeedTitle, host, dark, settings.ReaderFontSize, theme.AccentHex),
             BaseUrl = article.Link,
         };
+        return true;
     }
 
     [RelayCommand]

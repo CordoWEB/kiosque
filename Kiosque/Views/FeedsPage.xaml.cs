@@ -23,6 +23,21 @@ public partial class FeedsPage : ContentPage
         if (ItemOf(sender) is { } item) _vm.OpenCommand.Execute(item);
     }
 
+    private void OnMenu(object? sender, EventArgs e)
+    {
+        if (ItemOf(sender) is { } item) _vm.ShowMenuCommand.Execute(item);
+    }
+
+    private void OnFolderTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is FeedGroup group) _vm.OpenFolderCommand.Execute(group);
+    }
+
+    private void OnFolderMenu(object? sender, EventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is FeedGroup group) _vm.ShowFolderMenuCommand.Execute(group);
+    }
+
     private void OnRename(object? sender, EventArgs e)
     {
         if (ItemOf(sender) is { } item) _vm.RenameCommand.Execute(item);
