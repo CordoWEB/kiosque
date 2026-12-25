@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Accent natif Android (soulignement des champs, boutons des boîtes de dialogue).
+      Gris neutre : il s'accorde avec toutes les palettes, qui changent à chaud
+      alors que ces ressources natives sont figées à la compilation.
+    -->
+    <color name="colorPrimary">#5C6670</color>
+    <color name="colorPrimaryDark">#3F474F</color>
+    <color name="colorAccent">#5C6670</color>
+</resources>

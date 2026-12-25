@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Kiosque.ViewModels"
+             x:Class="Kiosque.Views.ArticlePage"
+             x:DataType="vm:ArticleViewModel"
+             Title="{Binding FeedTitle}"
+             Shell.TabBarIsVisible="False">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Favori"
+                     IconImageSource="{Binding FavoriteIcon}"
+                     Command="{Binding ToggleFavoriteCommand}" />
+        <ToolbarItem Text="Partager"
+                     IconImageSource="ic_share.png"
+                     Command="{Binding ShareArticleCommand}" />
+        <ToolbarItem Text="Ouvrir dans le navigateur"
+                     IconImageSource="ic_open.png"
+                     Command="{Binding OpenInBrowserCommand}" />
+        <ToolbarItem Text="Marquer comme non lu"
+                     Order="Secondary"
+                     Command="{Binding MarkUnreadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <WebView x:Name="Reader"
+             Source="{Binding Html}"
+             Navigating="OnNavigating"
+             Navigated="OnNavigated" />
+</ContentPage>

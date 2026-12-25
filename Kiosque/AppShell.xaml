@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:Kiosque.Views"
+       x:Class="Kiosque.AppShell"
+       Title="Kiosque"
+       Shell.FlyoutBehavior="Disabled">
+
+    <TabBar>
+        <ShellContent Title="À la une"
+                      Icon="tab_home.png"
+                      Route="home"
+                      ContentTemplate="{DataTemplate views:HomePage}" />
+        <ShellContent Title="Flux"
+                      Icon="tab_feeds.png"
+                      Route="feeds"
+                      ContentTemplate="{DataTemplate views:FeedsPage}" />
+        <ShellContent Title="Favoris"
+                      Icon="tab_star.png"
+                      Route="favorites"
+                      ContentTemplate="{DataTemplate views:FavoritesPage}" />
+        <ShellContent Title="Réglages"
+                      Icon="tab_settings.png"
+                      Route="settings"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+
+</Shell>

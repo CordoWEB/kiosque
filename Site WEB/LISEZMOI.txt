@@ -1,0 +1,24 @@
+Site de Kiosque – kiosque.cordoweb.net
+=======================================
+
+Site statique : aucun langage serveur ni base de données.
+Déposez TOUS ces fichiers à la racine du site, par FTP ou par le gestionnaire de fichiers de l'hébergeur.
+
+  index.html            page d'accueil
+  confidentialite.html  règles de confidentialité (URL à indiquer dans la Play Console)
+  favicon.svg           icône d'onglet
+  icon-512.png          icône (raccourci iPhone / partage)
+  og-image.png          image d'aperçu lors d'un partage (réseaux sociaux, messageries)
+  robots.txt            autorise l'indexation par les moteurs de recherche
+  sitemap.xml           plan du site pour les moteurs de recherche
+
+À vérifier après la mise en ligne :
+  - https://kiosque.cordoweb.net/ s'affiche (activez le HTTPS chez l'hébergeur).
+  - https://kiosque.cordoweb.net/confidentialite.html s'affiche.
+  - Les boutons « Disponible sur Google Play » pointent vers
+    https://play.google.com/store/apps/details?id=net.cordoweb.kiosque
+    (ce lien ne fonctionnera qu'après la publication de l'application).
+
+Badge officiel Google Play (facultatif) : les boutons utilisent un style maison.
+Pour le badge officiel, Google fournit l'image et les règles d'usage sur
+https://play.google.com/intl/fr/badges/ — remplacez alors le contenu des deux liens par l'image.

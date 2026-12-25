@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Kiosque.ViewModels"
+             x:Class="Kiosque.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Réglages">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,0,16,40">
+
+            <!-- ======================================================= Actualisation -->
+            <!-- ===================================================== Nous contacter -->
+            <Label Text="NOUS CONTACTER" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <Label Padding="0,12,0,8" Style="{StaticResource Meta}" FontSize="14"
+                           Text="{Binding ContactIntro}" />
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ContactByEmailCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="E-mail" Style="{StaticResource RowTitle}" />
+                        <Label Grid.Column="1" Text="{Binding ContactEmail}" HorizontalTextAlignment="End"
+                               TextColor="{DynamicResource Accent}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenWebsiteCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="Site web" Style="{StaticResource RowTitle}" />
+                        <Label Grid.Column="1" Text="{Binding WebsiteLabel}" HorizontalTextAlignment="End"
+                               TextColor="{DynamicResource Accent}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenPrivacyCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="Règles de confidentialité" Style="{StaticResource RowTitle}" />
+                        <Label Grid.Column="1" Text="›" FontSize="22" TextColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="ACTUALISATION" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="0,12,0,4" Spacing="2">
+                        <Label Text="Actualisation automatique" Style="{StaticResource RowTitle}" />
+                        <Label Text="En arrière-plan, seulement avec une connexion réseau." Style="{StaticResource Meta}" />
+                        <Picker Title="Fréquence"
+                                ItemsSource="{Binding RefreshOptions}"
+                                SelectedIndex="{Binding RefreshIndex}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,10">
+                        <Label Text="Actualiser à l'ouverture" Style="{StaticResource RowTitle}" />
+                        <Switch Grid.Column="1" IsToggled="{Binding RefreshOnStart}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,10">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Notifications" Style="{StaticResource RowTitle}" />
+                            <Label Text="Signaler les nouveaux articles trouvés en arrière-plan." Style="{StaticResource Meta}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding NotificationsEnabled}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============================================================ Lecture -->
+            <Label Text="LECTURE" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,10">
+                        <Label Text="Marquer comme lu à l'ouverture" Style="{StaticResource RowTitle}" />
+                        <Switch Grid.Column="1" IsToggled="{Binding MarkReadOnOpen}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,10">
+                        <Label Text="Afficher les vignettes" Style="{StaticResource RowTitle}" />
+                        <Switch Grid.Column="1" IsToggled="{Binding ShowThumbnails}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <VerticalStackLayout Padding="0,12" Spacing="4">
+                        <Label Text="{Binding FontSizeLabel}" Style="{StaticResource RowTitle}" />
+                        <Slider Minimum="13" Maximum="26" Value="{Binding FontSize}" />
+                        <Label Text="Aperçu : le texte des articles s'affichera ainsi."
+                               FontSize="{Binding FontSize}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ========================================================== Apparence -->
+            <Label Text="APPARENCE" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="0,12,0,4" Spacing="2">
+                        <Label Text="Mode" Style="{StaticResource RowTitle}" />
+                        <Picker Title="Mode"
+                                ItemsSource="{Binding ThemeOptions}"
+                                SelectedIndex="{Binding ThemeIndex}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <VerticalStackLayout Padding="0,12,0,8" Spacing="10">
+                        <Label Style="{StaticResource RowTitle}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Couleur : " />
+                                    <Span Text="{Binding PaletteName}" FontAttributes="Bold" TextColor="{DynamicResource Accent}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <!-- Pastilles : anneau de sélection = disque extérieur + espacement + couleur -->
+                        <FlexLayout BindableLayout.ItemsSource="{Binding Palettes}"
+                                    Wrap="Wrap"
+                                    JustifyContent="Start">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaletteOption">
+                                    <Grid WidthRequest="52" HeightRequest="52" Margin="0,0,8,8"
+                                          SemanticProperties.Description="{Binding Name}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnPaletteTapped" />
+                                        </Grid.GestureRecognizers>
+                                        <Border WidthRequest="52" HeightRequest="52"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 26"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
+                                                IsVisible="{Binding IsSelected}" />
+                                        <Border WidthRequest="46" HeightRequest="46"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 23"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}" />
+                                        <Border WidthRequest="40" HeightRequest="40"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 20"
+                                                BackgroundColor="{Binding Swatch}" />
+                                        <Label Text="✓" TextColor="White" FontSize="18" FontAttributes="Bold"
+                                               HorizontalOptions="Center" VerticalOptions="Center"
+                                               IsVisible="{Binding IsSelected}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ================================================== Images hors ligne -->
+            <Label Text="IMAGES HORS LIGNE" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="0,12,0,4" Spacing="2">
+                        <Label Text="Conserver les images" Style="{StaticResource RowTitle}" />
+                        <Label Text="Pour lire vos articles non lus et vos favoris sans connexion."
+                               Style="{StaticResource Meta}" />
+                        <Picker Title="Images hors ligne"
+                                ItemsSource="{Binding ImageCacheOptions}"
+                                SelectedIndex="{Binding ImageCacheIndex}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" IsVisible="{Binding ImageCacheEnabled}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,10" IsVisible="{Binding ImageCacheEnabled}">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Téléchargement en Wi-Fi uniquement" Style="{StaticResource RowTitle}" />
+                            <Label Text="Les images d'un article que vous ouvrez sont conservées dans tous les cas."
+                                   Style="{StaticResource Meta}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ImageWifiOnly}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" IsVisible="{Binding ImageCacheEnabled}" />
+                    <VerticalStackLayout Padding="0,12,0,4" Spacing="2" IsVisible="{Binding ImageCacheEnabled}">
+                        <Label Text="Taille maximale" Style="{StaticResource RowTitle}" />
+                        <Label Text="Au-delà, les images les moins récemment affichées sont supprimées."
+                               Style="{StaticResource Meta}" />
+                        <Picker Title="Taille maximale"
+                                ItemsSource="{Binding ImageCacheSizeOptions}"
+                                SelectedIndex="{Binding ImageCacheSizeIndex}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                        <Label Text="{Binding ImageCacheUsage}" Style="{StaticResource Meta}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Vider"
+                                Style="{StaticResource TextButton}"
+                                Command="{Binding ClearImageCacheCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- =========================================================== Stockage -->
+            <Label Text="STOCKAGE" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="0,12,0,4" Spacing="2">
+                        <Label Text="Conserver les articles lus" Style="{StaticResource RowTitle}" />
+                        <Label Text="Les favoris et les articles non lus ne sont jamais supprimés." Style="{StaticResource Meta}" />
+                        <Picker Title="Conservation"
+                                ItemsSource="{Binding RetentionOptions}"
+                                SelectedIndex="{Binding RetentionIndex}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Button Text="Nettoyer maintenant"
+                            Style="{StaticResource TextButton}"
+                            HorizontalOptions="Start"
+                            Command="{Binding PurgeNowCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ======================================================= Abonnements -->
+            <Label Text="ABONNEMENTS" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <Button Text="Importer un fichier OPML…"
+                            Style="{StaticResource TextButton}"
+                            HorizontalOptions="Start"
+                            Command="{Binding ImportOpmlCommand}" />
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Button Text="Exporter mes abonnements (OPML)"
+                            Style="{StaticResource TextButton}"
+                            HorizontalOptions="Start"
+                            Command="{Binding ExportOpmlCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ============================================================= À propos -->
+            <VerticalStackLayout Margin="0,32,0,0" Spacing="4">
+                <Label Text="{Binding AppVersion}" Style="{StaticResource EmptyMessage}" FontAttributes="Bold" />
+                <Button Text="Rechercher une mise à jour"
+                        Style="{StaticResource TextButton}"
+                        HorizontalOptions="Center"
+                        Command="{Binding CheckForUpdateCommand}" />
+                <Label Text="Lecteur RSS et Atom. Sans compte, sans publicité, sans pistage : vos abonnements restent sur votre téléphone."
+                       Style="{StaticResource EmptyMessage}" FontSize="13" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosque – Lecteur RSS pour Android</title>
+<meta name="claude:search" content="Site de présentation de Kiosque, un lecteur de flux RSS et Atom pour Android. Page d'accueil avec un auvent rayé façon kiosque à journaux, un téléphone montrant l'application, la liste des fonctionnalités, un sélecteur de palettes de couleurs qui recolore la page, une section confidentialité et une FAQ. Landing page d'application mobile.">
+<meta name="description" content="Kiosque est un lecteur de flux RSS et Atom pour Android : ajoutez un site en un geste, lisez sans distraction, sans compte, sans publicité et sans pistage.">
+<link rel="canonical" href="https://kiosque.cordoweb.net/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kiosque – Lecteur RSS pour Android">
+<meta property="og:description" content="Vos flux RSS et Atom au même endroit, sans compte, sans pub et sans pistage.">
+<meta property="og:url" content="https://kiosque.cordoweb.net/">
+<meta property="og:image" content="https://kiosque.cordoweb.net/og-image.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#C8410C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux et net, comme un marchand de journaux de quartier qui connaît ses lecteurs.
+   IDEA: la page se comporte comme un kiosque à journaux : auvent rayé, présentoir, journal du jour.
+   PICTURE: un téléphone posé sous l'auvent, qui affiche Kiosque en vrai (HTML, pas une image).
+   COLOUR and TYPE: une couleur d'accent pleine, qui suit la palette choisie ; blanc papier, encre presque noire ; Fira Sans 800 / 400.
+   LAYOUT: auvent pleine largeur, accroche + téléphone, fonctionnalités, palettes, confidentialité (bande sombre), FAQ, téléchargement, pied. */
+:root{color-scheme:light dark;--al:#C8410C;--ad:#FF8A50;--acc:light-dark(var(--al),var(--ad));--on:light-dark(#fff,#121212);--bg:light-dark(#fff,#121212);--bg2:light-dark(#f6f4f2,#1c1c1e);--ink:light-dark(#1b1b1f,#ececec);--mute:light-dark(#5f636a,#a3a8ad);--line:light-dark(#e7e5e1,#2c2c2e);--tint:color-mix(in srgb,var(--acc) 13%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:800}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:20px;font-weight:700}
+p{margin:0}a{color:var(--acc)}.wrap{max-width:1180px;margin:0 auto}.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:700 17px/1 "Fira Sans",sans-serif;text-decoration:none;border:2px solid var(--acc);transition:transform .15s}
+.btn.pri{background:var(--acc);color:var(--on)}.btn.sec{color:var(--acc)}.btn:hover{transform:translateY(-2px)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,18px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo svg{width:36px;height:36px}
+.nav{display:flex;gap:22px;flex-wrap:wrap}.nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:16px}.nav a:hover{color:var(--acc)}
+.top .btn{min-height:42px;padding:0 16px;font-size:15px}
+@media(max-width:760px){.nav{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Kiosque, accueil">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--acc)"/><rect x="14" y="12" width="36" height="40" rx="6" fill="#fff"/><rect x="19" y="17" width="26" height="3" rx="1.5" style="fill:color-mix(in srgb,var(--al) 35%,#fff)"/><use href="#rss" transform="translate(17.5 21.5) scale(1.25)" fill="var(--al)"/></svg>
+      Kiosque
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#fonctions">Fonctionnalités</a><a href="#couleurs">Couleurs</a><a href="#vie-privee">Vie privée</a><a href="#faq">Questions</a><a href="contact.html">Contact</a>
+    </nav>
+    <a class="btn pri" href="#telecharger">Télécharger</a>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="rss" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/>
+</defs></svg>
+
+<style>
+.awning{height:44px;background:repeating-linear-gradient(90deg,var(--acc) 0 44px,#fbf7f3 44px 88px)}
+.scallop{height:22px;background:radial-gradient(circle at 22px 0,var(--acc) 21.5px,transparent 22.5px) 0 0/88px 22px repeat-x,radial-gradient(circle at 66px 0,#fbf7f3 21.5px,transparent 22.5px) 0 0/88px 22px repeat-x;filter:drop-shadow(0 6px 4px rgb(0 0 0/.08))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,66px);letter-spacing:-.02em}
+.lead{font-size:clamp(18px,1.6vw,21px);color:var(--mute);margin:22px 0 30px;max-width:34em}
+.ctas{display:flex;gap:14px;flex-wrap:wrap}.req{margin-top:18px;font-size:15px;color:var(--mute)}
+.stand{position:relative;display:grid;place-items:center;padding:12px 0 34px}
+.stand::after{content:"";position:absolute;bottom:8px;left:12%;right:12%;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.22),transparent)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .copy{text-align:center}.ctas{justify-content:center}.lead{margin-inline:auto}}
+</style>
+<div class="awning" aria-hidden="true"></div><div class="scallop" aria-hidden="true"></div>
+<section class="band hero" style="padding-top:clamp(28px,4vw,56px)">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Toute l'actualité de vos sites, au même endroit.</h1>
+      <p class="lead">Kiosque est un lecteur de flux RSS et Atom pour Android. Ajoutez un site en un geste, lisez sans distraction et gardez vos lectures pour vous.</p>
+      <div class="ctas">
+        <a class="btn pri" href="https://play.google.com/store/apps/details?id=net.cordoweb.kiosque">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zm14-11h-4V3H9v6H5l7 7 7-7z"/></svg>
+          Disponible sur Google Play
+        </a>
+        <a class="btn sec" href="#fonctions">Découvrir</a>
+      </div>
+      <p class="req">Pour Android 13 et versions ultérieures. Sans compte, sans publicité.</p>
+    </div>
+    <div class="stand"><div id="phone"><div class="ph"><div class="sc">
+      <div class="bar">À la une <i></i></div>
+      <ul><li class=""><div><div class="m"><span class="dot"></span><b>Carnets de voyage</b> · il y a 8 min</div><div class="t">Trois jours à pied sur les sentiers du littoral vendéen</div></div><div class="th" style="background:#7fb7a4"></div></li>
+        <li class=""><div><div class="m"><span class="dot"></span><b>Le blog du jardin</b> · il y a 25 min</div><div class="t">Tailler ses rosiers en décembre : le bon geste</div></div><div class="th" style="background:#c9a46b"></div></li>
+        <li class=""><div><div class="m"><span class="dot"></span><b>Tech au quotidien</b> · il y a 1 h</div><div class="t">Android 16 : les réglages de batterie à connaître</div></div><div class="th" style="background:#8aa0c8"></div></li>
+        <li class="read"><div><div class="m"><b>Cuisine du marché</b> · il y a 3 h</div><div class="t">Une soupe de potimarron prête en vingt minutes</div></div><div class="th" style="background:#e0a15e"></div></li>
+        <li class="read"><div><div class="m"><b>Ciel et étoiles</b> · hier</div><div class="t">Que voir dans le ciel cette semaine ?</div></div><div class="th" style="background:#5c6c8f"></div></li>
+        <li class="read"><div><div class="m"><b>Le coin des lecteurs</b> · hier</div><div class="t">Dix romans à glisser sous le sapin</div></div><div class="th" style="background:#b98fb4"></div></li></ul>
+      <nav><span class="on">À la une</span><span>Flux</span><span>Favoris</span><span>Réglages</span></nav>
+    </div></div><p class="sample">Exemples de flux et d'articles imaginaires</p></div></div>
+  </div>
+</section>
+
+<style>
+.ph{width:min(300px,78vw);aspect-ratio:9/18.5;border-radius:40px;background:#1b1b1f;padding:11px;box-shadow:inset 0 0 0 2px #3a3a3e,0 30px 60px -20px rgb(0 0 0/.35);position:relative;z-index:1}
+.sc{height:100%;border-radius:30px;overflow:hidden;background:var(--sb,#fff);display:flex;flex-direction:column;font-size:12px;color:var(--si,#1b1b1f)}
+.sc .bar{background:var(--sn,var(--al));color:#fff;padding:26px 14px 12px;font:700 17px/1 "Fira Sans";display:flex;justify-content:space-between;align-items:center}
+.sc .bar i{width:16px;height:2px;background:#fff;display:block;box-shadow:0 -5px 0 #fff,0 5px 0 #fff;opacity:.85}
+.sc ul{list-style:none;margin:0;padding:0;flex:1;overflow:hidden}
+.sc li{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:10px;padding:10px 12px;border-bottom:1px solid var(--sl,#eee)}
+.sc li.read{opacity:.55}.sc .m{font-size:10px;color:var(--sm,#6b6f76);display:flex;align-items:center;gap:5px}
+.sc .m b{color:var(--sa,var(--al))}.sc .dot{width:6px;height:6px;border-radius:50%;background:var(--sa,var(--al))}
+.sc .t{font-weight:700;font-size:12.5px;line-height:1.25;margin-top:3px}.sc .th{width:50px;height:50px;border-radius:8px}
+.sc nav{display:flex;justify-content:space-around;padding:9px 0 12px;border-top:1px solid var(--sl,#eee);font-size:9px;color:var(--sm,#6b6f76)}
+.sc nav span{display:grid;justify-items:center;gap:3px}.sc nav span::before{content:"";width:16px;height:16px;border-radius:5px;background:currentColor;opacity:.75}
+.sc nav .on{color:var(--sa,var(--al));font-weight:700}
+.sample{font-size:13px;color:var(--mute);text-align:center;margin-top:10px;position:relative;z-index:1}
+</style>
+
+<style>
+.feat .wrap>p{color:var(--mute);margin:14px 0 44px;max-width:40em;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:42px 48px}
+.f svg{width:52px;height:52px;padding:13px;border-radius:16px;background:var(--tint);fill:var(--acc);margin-bottom:16px}
+.f p{color:var(--mute);margin-top:8px;max-width:30em}
+</style>
+<section class="band feat" id="fonctions">
+  <div class="wrap">
+    <h2>Un lecteur simple, qui va à l'essentiel.</h2>
+    <p>Kiosque rassemble vos sites, blogs et médias préférés dans un seul fil, sans algorithme ni publicité : seulement ce que vous avez choisi de suivre.</p>
+    <div class="grid" id="features"><div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg><h3>Un site, un geste</h3><p>Tapez simplement l'adresse d'un site : Kiosque trouve son flux tout seul. Ou partagez une page depuis votre navigateur.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.1-.35-2.3-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"></path></svg><h3>Une lecture confortable</h3><p>Un lecteur clair, sans fioritures, avec la taille de texte qui vous convient. L'article d'origine reste à portée de doigt.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"></path></svg><h3>Rangé d'un balayage</h3><p>Balayez un article pour le marquer comme lu ou le garder en favori. Cherchez, filtrez les non-lus, tout marquer comme lu.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"></path></svg><h3>Toujours à jour</h3><p>Actualisation automatique en arrière-plan, de toutes les 15 minutes à toutes les 12 heures, seulement avec du réseau.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg><h3>Prévenu, si vous voulez</h3><p>Une notification résume les nouveaux articles. Désactivée par défaut : c'est vous qui décidez.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"></path></svg><h3>Vos abonnements vous suivent</h3><p>Import et export au format OPML pour passer de votre ancien lecteur à Kiosque, ou l'inverse.</p></div></div>
+  </div>
+</section>
+
+<style>
+.pal{background:var(--bg2)}.pal .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.pal p.d{color:var(--mute);margin:14px 0 28px;font-size:19px}
+.sw{display:flex;flex-wrap:wrap;gap:12px}
+.sw button{width:52px;height:52px;border-radius:50%;border:0;background:var(--c);cursor:pointer;box-shadow:0 0 0 3px var(--bg2),0 0 0 5px transparent;transition:box-shadow .15s}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--ink)}
+.pname{margin-top:16px;font-weight:700}
+.minis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mini{border-radius:18px;overflow:hidden;border:1px solid var(--line);font-size:13px}
+.mini .h{padding:14px;font-weight:700;color:#fff}.mini .b{padding:14px;display:grid;gap:10px}
+.mini .k{font-size:11px;font-weight:700}.mini .x{height:8px;border-radius:4px;opacity:.25}
+.mini .x.s{width:65%}.mini .go{padding:9px;border-radius:9px;text-align:center;font-weight:700;margin-top:4px}
+.mini .cap{font-size:12px;padding:0 14px 12px}
+@media(max-width:860px){.pal .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band pal" id="couleurs">
+  <div class="wrap">
+    <div>
+      <h2>Huit palettes, en clair comme en sombre.</h2>
+      <p class="d">Choisissez la couleur de votre Kiosque dans les réglages : elle s'applique tout de suite, partout dans l'application. Essayez ici, la page change avec vous.</p>
+      <div class="sw" id="swatches" role="group" aria-label="Palettes de couleurs"></div>
+      <p class="pname" id="pname" aria-live="polite"></p>
+    </div>
+    <div class="minis" id="minis"></div>
+  </div>
+</section>
+
+<style>
+.priv{background:#1b1b1f;color:#f1f1f1}.priv h2{max-width:16em}
+.priv .grid{margin-top:44px}.priv .f svg{background:rgb(255 255 255/.08);fill:var(--ad)}
+.priv .f p{color:#b9bcc1}.priv a.more{color:var(--ad);font-weight:700;display:inline-block;margin-top:40px}
+</style>
+<section class="band priv" id="vie-privee">
+  <div class="wrap">
+    <h2>Vos lectures ne regardent que vous.</h2>
+    <div class="grid">
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg><h3>Aucun compte</h3><p>Pas d'inscription, pas d'adresse e-mail à donner. Installez l'application et commencez à lire.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.4 14.2L7 12.6l1.4-1.4 2.2 2.2 5-5L17 9.8l-6.4 6.4z"/></svg><h3>Ni publicité, ni traqueur</h3><p>Aucun outil de mesure d'audience ni bibliothèque publicitaire dans l'application. Rien n'est vendu, rien n'est partagé.</p></div>
+      <div class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/></svg><h3>Tout reste sur votre téléphone</h3><p>Abonnements, articles, favoris et réglages sont stockés sur l'appareil. Kiosque ne se connecte qu'aux sites que vous suivez.</p></div>
+    </div>
+    <a class="more" href="confidentialite.html">Lire les règles de confidentialité</a>
+  </div>
+</section>
+
+<style>
+.faq .wrap{max-width:820px}.faq h2{margin-bottom:28px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:19px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:12px;height:12px;border-right:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq details p{padding:0 0 22px;color:var(--mute);max-width:40em}
+</style>
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2>Questions fréquentes</h2>
+    <div id="faqlist"><details><summary>Qu'est-ce qu'un flux RSS ?</summary><p>C'est une version simplifiée d'un site, publiée par la plupart des journaux, blogs et médias, qui liste leurs derniers articles. Un lecteur comme Kiosque consulte ces flux pour vous et réunit les nouveautés dans un seul fil, sans que vous ayez à visiter chaque site.</p></details>
+      <details><summary>Comment ajouter un site ?</summary><p>Dans l'onglet « Flux », touchez « Ajouter » et saisissez l'adresse du site, par exemple le nom de domaine d'un journal : Kiosque trouve son flux automatiquement. Vous pouvez aussi, depuis votre navigateur, utiliser « Partager » puis « S'abonner avec Kiosque ».</p></details>
+      <details><summary>Puis-je reprendre mes abonnements d'un autre lecteur ?</summary><p>Oui. Exportez vos abonnements au format OPML depuis votre ancien lecteur, puis importez le fichier dans Réglages › Abonnements. L'export fonctionne aussi dans l'autre sens.</p></details>
+      <details><summary>Puis-je lire sans connexion ?</summary><p>Oui. Les articles déjà téléchargés restent lisibles hors connexion, et leurs images aussi si vous activez « Images hors ligne » dans les réglages : Kiosque les conserve pour vos articles non lus et vos favoris. Seules les pages d'origine des articles demandent le réseau.</p></details>
+      <details><summary>Sur quels téléphones fonctionne Kiosque ?</summary><p>Sur les téléphones et tablettes sous Android 13 ou version ultérieure.</p></details>
+      <details><summary>Kiosque collecte-t-il mes données ?</summary><p>Non. L'application ne demande aucun compte et n'envoie rien à son éditeur : vos abonnements et vos lectures restent sur votre appareil. Le détail figure dans les règles de confidentialité.</p></details></div>
+  </div>
+</section>
+
+<style>
+.dl{background:var(--acc);color:var(--on);text-align:center}
+.dl svg.big{width:88px;height:88px;margin-bottom:22px}
+.dl p{margin:14px auto 30px;max-width:30em;font-size:19px;opacity:.9}
+.dl .btn{background:var(--on);color:var(--acc);border-color:var(--on)}
+</style>
+<section class="band dl" id="telecharger">
+  <div class="wrap">
+    <svg class="big" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="6" width="44" height="52" rx="9" fill="var(--on)"/><rect x="16" y="13" width="32" height="3.5" rx="1.75" fill="var(--on)" style="fill:color-mix(in srgb,var(--acc) 35%,var(--on))"/><use href="#rss" transform="translate(13.5 20) scale(1.55)" fill="var(--acc)"/></svg>
+    <h2>Installez Kiosque sur votre téléphone.</h2>
+    <p>Disponible sur Google Play pour Android 13 et versions ultérieures.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=net.cordoweb.kiosque">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zm14-11h-4V3H9v6H5l7 7 7-7z"/></svg>
+      Disponible sur Google Play
+    </a>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--bg2)}.contact .wrap{max-width:820px}
+.contact p{color:var(--mute);margin:14px 0 22px;font-size:19px;max-width:36em}
+.contact dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:0 0 26px;font-size:18px}
+.contact dt{font-weight:700}.contact dd{margin:0;overflow-wrap:anywhere}
+</style>
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Nous contacter</h2>
+    <p>Une question, un flux qui ne fonctionne pas, une suggestion : écrivez-nous.</p>
+    <dl>
+      <dt>E-mail</dt><dd><a href="mailto:android@cordoweb.net">android@cordoweb.net</a></dd>
+      <dt>Éditeur</dt><dd>CordoWEB – Christophe Cordonnier</dd>
+    </dl>
+    <a class="btn sec" href="contact.html">Toutes les informations de contact</a>
+  </div>
+</section>
+
+<style>
+footer{padding:36px max(5vw,18px);border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--mute)}footer a:hover{color:var(--acc)}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Kiosque est une application CordoWEB – Christophe Cordonnier. © 2026</p>
+    <p><a href="contact.html">Nous contacter</a> &nbsp; <a href="confidentialite.html">Confidentialité</a> &nbsp; <a href="mailto:android@cordoweb.net">android@cordoweb.net</a></p>
+  </div>
+</footer>
+
+<script>
+{
+  const P = [
+    ["Kiosque", "#C8410C", "#FF8A50"], ["Océan", "#1864AB", "#74C0FC"], ["Forêt", "#2B7A3A", "#69DB7C"],
+    ["Lavande", "#6741D9", "#B197FC"], ["Framboise", "#C2255C", "#F783AC"], ["Lagon", "#0B7285", "#3BC9DB"],
+    ["Ambre", "#A85D00", "#FFC34D"], ["Ardoise", "#495A6B", "#A5B4C4"]
+  ];
+
+  const mini = (name, l, d, dark) => {
+    const a = dark ? d : l, bg = dark ? "#121212" : "#fff", ink = dark ? "#ececec" : "#1b1b1f", nav = dark ? "#1c1c1e" : l, on = dark ? "#121212" : "#fff";
+    return `<div class="mini" style="background:${bg};color:${ink}"><div class="h" style="background:${nav};color:${dark ? ink : "#fff"}">À la une</div>
+      <div class="b"><span class="k" style="color:${a}">Carnets de voyage</span><span class="x" style="background:${ink}"></span><span class="x s" style="background:${ink}"></span>
+      <span class="go" style="background:${a};color:${on}">S'abonner</span></div><div class="cap" style="color:${dark ? "#a3a8ad" : "#5f636a"}">Mode ${dark ? "sombre" : "clair"}</div></div>`;
+  };
+
+  const root = document.documentElement, sw = document.getElementById("swatches");
+  const apply = (i) => {
+    const [n, l, d] = P[i];
+    root.style.setProperty("--al", l);
+    root.style.setProperty("--ad", d);
+    document.querySelector('meta[name="theme-color"]').content = l;
+    sw.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    document.getElementById("pname").textContent = "Palette « " + n + " »";
+    document.getElementById("minis").innerHTML = mini(n, l, d, false) + mini(n, l, d, true);
+    try { localStorage.setItem("kiosque-palette", i); } catch (e) {}
+  };
+  sw.innerHTML = P.map(([n, l], i) => `<button type="button" style="--c:${l}" aria-label="Palette ${n}" aria-pressed="false"></button>`).join("");
+  sw.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) apply([...sw.children].indexOf(b));
+  });
+  let saved = 0;
+  try { saved = Math.min(P.length - 1, Math.max(0, parseInt(localStorage.getItem("kiosque-palette") || "0", 10) || 0)); } catch (e) {}
+  apply(saved);
+
+}
+</script>
+</body>
+</html>
